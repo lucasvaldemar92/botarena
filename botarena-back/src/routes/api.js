@@ -3,6 +3,7 @@ const authMiddleware       = require('../middleware/auth');
 const rbac                 = require('../middleware/rbac');
 const { sensitiveLimiter } = require('../middleware/rateLimiter');
 const { validate }         = require('../middleware/validate');
+const { requireChatModule } = require('../config/features');
 const AuthService          = require('../services/AuthService');
 const { configSchema }     = require('../schemas/configSchema');
 const { knowledgeSchema }  = require('../schemas/knowledgeSchema');
@@ -1029,7 +1030,7 @@ function createApiRouter({ io, getClient, isClientReady, setClientReady, setting
     // ==========================================
     // 👥 WHATSAPP CHATS & MESSAGES ROUTES (🔒 Protected)
     // ==========================================
-    router.get('/chats', authMiddleware, async (req, res) => {
+    router.get('/chats', authMiddleware, requireChatModule, async (req, res) => {
         if (!isClientReady()) {
             return res.json([]);
         }
@@ -1063,7 +1064,7 @@ function createApiRouter({ io, getClient, isClientReady, setClientReady, setting
         }
     });
 
-    router.get('/chats/:jid/messages', authMiddleware, async (req, res) => {
+    router.get('/chats/:jid/messages', authMiddleware, requireChatModule, async (req, res) => {
         const { jid } = req.params;
         if (!isClientReady()) {
             return res.json([]);
@@ -1100,7 +1101,7 @@ function createApiRouter({ io, getClient, isClientReady, setClientReady, setting
     // ==========================================
     // 👥 WHATSAPP CONTACTS ROUTES (🔒 Protected)
     // ==========================================
-    router.get('/contacts', authMiddleware, async (req, res) => {
+    router.get('/contacts', authMiddleware, requireChatModule, async (req, res) => {
         // // console.log('📡 [API] GET /api/contacts');
         
         if (!isClientReady()) {

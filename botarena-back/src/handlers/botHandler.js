@@ -3,6 +3,7 @@
 // ==========================================
 const seenContacts = new Set();
 const sanitizeHtml = require('sanitize-html');
+const { isChatModuleEnabled } = require('../config/features');
 
 /**
  * safeReply — Wraps msg.reply() with a client readiness guard.
@@ -134,14 +135,16 @@ function setupBotHandler(client, io, isClientReadyFn, { settingsRepo, knowledgeR
                 }
             }
 
-            io.emit('new_message', {
-                id:        msg.id._serialized,
-                from:      msg.from,
-                to:        msg.to,
-                body:      msg.body,
-                fromMe:    msg.fromMe,
-                timestamp: msg.timestamp
-            });
+            if (isChatModuleEnabled()) {
+                io.emit('new_message', {
+                    id:        msg.id._serialized,
+                    from:      msg.from,
+                    to:        msg.to,
+                    body:      msg.body,
+                    fromMe:    msg.fromMe,
+                    timestamp: msg.timestamp
+                });
+            }
         }
 
         // Ignore messages sent by the system (fromMe) – Bot only reacts to external messages

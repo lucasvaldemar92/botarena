@@ -1041,7 +1041,7 @@
                 } else {
                     ui.openModal(null, data);
                 }
-                state.redirectAfterSave = 'atendimento.html';
+                state.redirectAfterSave = window.__CHAT_MODULE_ENABLED__ === true ? 'atendimento.html' : 'painel-administrativo.html';
             } catch (e) {
                 console.error('Error parsing pending sync:', e);
             }

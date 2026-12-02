@@ -16,6 +16,7 @@ const { createApiRouter } = require('./src/routes/api');
 const { initWhatsApp, getClient, isClientReady, setClientReady, getLastQR } = require('./src/services/whatsappClient');
 const { setupSocket }     = require('./src/socket/events');
 const { settingsRepo, knowledgeRepo, menuRepo, clientRepo, deliveryFeeRepo, deliveryRangeRepo, ragRepo, ragService, orderRepo, catalogRepo, userRepo } = require('./src/container');
+const { isChatModuleEnabled } = require('./src/config/features');
 const db                  = require('./src/db/drivers/sqlite');
 const { autoSeed }        = require('./src/db/seed');
 
@@ -71,6 +72,16 @@ app.use(express.json({ limit: '10mb' }));
 app.use(express.urlencoded({ limit: '10mb', extended: true }));
 
 // ==========================================
+// ⏸️ CHAT MODULE PAUSE GUARD (BEFORE STATIC)
+// ==========================================
+app.get(['/atendimento', '/atendimento.html', '/chat'], (req, res, next) => {
+    if (!isChatModuleEnabled()) {
+        return res.redirect('/dashboard/whatsapp');
+    }
+    next();
+});
+
+// ==========================================
 // 🌐 STATIC FRONTEND FILES
 // ==========================================
 app.use(express.static(path.join(__dirname, '../botarena-front')));
@@ -85,12 +96,15 @@ const sentryInjection = `<script>window.__SENTRY_DSN__="${dsn}";</script>`;
 
 try {
     const dashboardPath = path.join(__dirname, '../botarena-front/painel-administrativo.html');
-    const chatPath = path.join(__dirname, '../botarena-front/atendimento.html');
     const cardapioPath = path.join(__dirname, '../botarena-front/cardapio.html');
     
     htmlCache['dashboard'] = fs.readFileSync(dashboardPath, 'utf8');
-    htmlCache['chat'] = fs.readFileSync(chatPath, 'utf8');
     htmlCache['cardapio'] = fs.readFileSync(cardapioPath, 'utf8');
+
+    if (isChatModuleEnabled()) {
+        const chatPath = path.join(__dirname, '../botarena-front/atendimento.html');
+        htmlCache['chat'] = fs.readFileSync(chatPath, 'utf8');
+    }
 } catch (err) {
     console.error('❌ [Cache] Error loading HTML files:', err);
 }
@@ -112,7 +126,7 @@ async function renderHtml(pageName, isDev = false) {
         config = await settingsRepo.get();
     } catch (e) {}
 
-    let dynamicInjection = sentryInjection;
+    let dynamicInjection = `${sentryInjection}\n    <script>window.__CHAT_MODULE_ENABLED__=${isChatModuleEnabled()};</script>`;
 
     if (config.google_analytics_id) {
         dynamicInjection += `\n    <!-- Google Analytics -->
@@ -166,7 +180,7 @@ app.get('/', (req, res) => res.redirect('/dashboard/whatsapp'));
 app.get(['/painel-administrativo', '/dashboard', '/dashboard/:tab'], async (req, res) => {
     try {
         const config = await settingsRepo.get();
-        if (config.bot_active && process.env.NODE_ENV === 'production' && !req.path.startsWith('/dashboard')) {
+        if (isChatModuleEnabled() && config.bot_active && process.env.NODE_ENV === 'production' && !req.path.startsWith('/dashboard')) {
             return res.redirect('/atendimento');
         }
     } catch (err) {
