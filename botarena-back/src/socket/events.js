@@ -1,5 +1,6 @@
 const jwt = require('jsonwebtoken');
 const sanitizeHtml = require('sanitize-html');
+const { isChatModuleEnabled, CHAT_PAUSED_RESPONSE } = require('../config/features');
 
 /**
  * setupSocket — Configures Socket.IO authentication and connection handlers.
@@ -52,6 +53,10 @@ function setupSocket(io, { getClient, isClientReady, getLastQR, settingsRepo, me
         });
 
         socket.on('send_message', async (data) => {
+            if (!isChatModuleEnabled()) {
+                socket.emit('message_error', CHAT_PAUSED_RESPONSE);
+                return;
+            }
             if (data.body) {
                 data.body = sanitizeHtml(data.body, { allowedTags: [], allowedAttributes: {} });
             }
@@ -128,6 +133,10 @@ function setupSocket(io, { getClient, isClientReady, getLastQR, settingsRepo, me
 
         // --- Sprint: Menu Asset Management (Direct Trigger) ---
         socket.on('send_menu_media', async (data) => {
+            if (!isChatModuleEnabled()) {
+                socket.emit('message_error', CHAT_PAUSED_RESPONSE);
+                return;
+            }
             // console.log(`🍽️ [Socket] Triggering media menu send to ${data.to}...`);
             try {
                 if (!isClientReady()) return;
@@ -195,6 +204,10 @@ function setupSocket(io, { getClient, isClientReady, getLastQR, settingsRepo, me
         // 🧪 SIMULATION ENGINE (Test only)
         // ==========================================
         socket.on('simulate_inbound_message', async (data) => {
+            if (!isChatModuleEnabled()) {
+                socket.emit('message_error', CHAT_PAUSED_RESPONSE);
+                return;
+            }
             // console.log(`🧪 [Simulation] Incoming virtual message: "${data.body}" from ${data.pushname}`);
             
             // Mocking the WhatsApp Message object for the handler

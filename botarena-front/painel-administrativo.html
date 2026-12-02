@@ -1438,7 +1438,7 @@
                 <h1 id="layout-header-title">Conexão WhatsApp</h1>
             </div>
             <div class="layout-header__actions">
-                <button class="status-badge" onclick="window.location.href='/atendimento'" title="Ir para Atendimento" style="cursor: pointer;">
+                <button id="btn-open-chat" class="status-badge" onclick="window.location.href='/atendimento'" title="Ir para Atendimento" style="cursor: pointer;">
                     <i class="fa-regular fa-message"></i> Atendimento
                 </button>
                 <button class="status-badge status-offline btn-status" id="bot-status-badge" title="Alternar status do bot">
@@ -2738,6 +2738,12 @@
                     console.warn('Não foi possível acessar ou estilizar o documento interno do iframe (segurança de origem):', e);
                 }
             });
+
+            // Pausa temporária do módulo de Chat (Card #8): remove fisicamente o botão do DOM quando desabilitado
+            if (window.__CHAT_MODULE_ENABLED__ !== true) {
+                const btnOpenChat = document.getElementById('btn-open-chat');
+                if (btnOpenChat) btnOpenChat.remove();
+            }
         });
     </script>
 </body>
