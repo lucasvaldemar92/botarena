@@ -14,8 +14,19 @@ test('Visual Sync & Story Filter Verification', async ({ page }) => {
     // Expect to land on the dashboard or admin panel
     await expect(page).toHaveURL(/.*(dashboard|painel-administrativo).*/, { timeout: 5000 });
 
-    // 2. Go to Atendimento (chat UI) via the header action button
-    await page.click('button[title="Ir para Atendimento"]');
+    // 2. Validate chat module pause vs active behavior (Card #8)
+    const chatEnabled = process.env.CHAT_MODULE_ENABLED === 'true';
+    const chatBtn = page.locator('button[title="Ir para Atendimento"]');
+
+    if (!chatEnabled) {
+        await expect(chatBtn).toHaveCount(0);
+        await page.goto(`${backendUrl}/atendimento`);
+        await expect(page).toHaveURL(/.*dashboard\/whatsapp.*/, { timeout: 5000 });
+        return;
+    }
+
+    // When CHAT_MODULE_ENABLED=true: go to Atendimento (chat UI) via header action button
+    await chatBtn.click();
     
     // Expect URL to transition to /atendimento
     await expect(page).toHaveURL(/.*atendimento.*/, { timeout: 5000 });
