@@ -14,3 +14,4 @@ yarn-error.log*
 botarena-back/test-results/
 scratch/
 qa-evidence/
+.trello-board

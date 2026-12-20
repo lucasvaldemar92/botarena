@@ -15,6 +15,8 @@
             --text-muted: #64748b;
             --accent-dark: #111b21;
             --accent-green: #25d366;
+            --brand-arena-navy: #1e3a8a;
+            --brand-arena-navy-light: #3b82f6;
             --border-color: #e2e8f0;
             --radius-lg: 16px;
             --radius-md: 12px;
@@ -704,10 +706,11 @@
         }
 
         .sidebar__logo span {
-            background: linear-gradient(135deg, var(--accent-green), #00a884);
+            background: linear-gradient(135deg, var(--brand-arena-navy-light), var(--brand-arena-navy));
             -webkit-background-clip: text;
             background-clip: text;
             -webkit-text-fill-color: transparent;
+            filter: drop-shadow(0 1px 2px rgba(59, 130, 246, 0.25));
         }
 
         .sidebar__nav {
