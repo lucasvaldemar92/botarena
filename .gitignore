@@ -12,6 +12,8 @@ yarn-error.log*
 *.db-wal
 *.db-shm
 botarena-back/test-results/
+test-results/
+debug.log
 scratch/
 qa-evidence/
 .trello-board
