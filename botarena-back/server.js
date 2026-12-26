@@ -24,6 +24,7 @@ const { autoSeed }        = require('./src/db/seed');
 // 🚀 EXPRESS + SOCKET.IO SETUP
 // ==========================================
 const app    = express();
+app.set('trust proxy', 1); // Confia no proxy reverso (Caddy/Nginx) para IP real e rate-limit
 const server = http.createServer(app);
 
 // ==========================================
